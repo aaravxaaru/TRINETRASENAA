@@ -1,0 +1,25 @@
+.portraits,.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px;margin:32px auto}.portraits figure{margin:0}.portraits img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 14%;border-radius:120px 120px 9px 9px;border:4px double #c5833f}.portraits b,.impact b{display:block;font:700 21px/1.3 E,serif}.portraits span{font-size:15px}#team details{max-width:900px;margin:auto;padding-bottom:10px}#members{background:#f8e9cb}.dark #members{background:#382113}.impact b{font-size:35px}.mobileJoin{display:none}#panel{overflow-wrap:anywhere}#panel video{max-width:100%}
+#panel select{padding:8px;max-width:100%}#panel details{padding:12px 0;border-bottom:1px solid #dbb689}#panel summary{cursor:pointer}#panel .photo{width:132px;height:156px}#alert{white-space:pre-line;color:#952c06}.dashboard main{display:block}.dashboard aside{display:none}.dashboard section{width:min(100%,990px);padding-top:25px}.doc{padding:24px;border:5px double #b16d28;margin:20px auto;max-width:730px;background:#fffaf1;text-align:center;break-inside:avoid;color:#381707}.doc img{width:90px;height:auto}.doc h2{font:700 27px E;line-height:1.2}.doc p{white-space:pre-line}.doc canvas{display:block;margin:15px auto;max-width:100%;height:auto}.doc small{letter-spacing:.04em}.card{max-width:370px}.doc b{font-size:20px}.panelgrid{display:flex;gap:10px;flex-wrap:wrap}#panel meter{width:100%}#panel p{white-space:pre-line}.dark #panel p{color:inherit}
+@media(max-width:760px){.mobileJoin{display:block}.portraits,.impact{grid-template-columns:1fr 1fr;gap:16px 10px}.portraits b{font-size:18px}.portraits figure:last-child{grid-column:1/-1;width:50%;margin:auto}}
+@media print{body.printing *{visibility:hidden}body.printing #printing,body.printing #printing *{visibility:visible}#printing{position:absolute;inset:0 auto auto 0;width:100%;background:white}body.printing header,body.printing main,body.printing dialog{display:none}body.printing{background:white}.doc{margin:0 auto}}
+
+.portal section{min-width:0;overflow-wrap:anywhere}
+.portal .direct{background:#126443;display:inline-block;color:white;border-radius:9px;font-weight:bold;padding:12px 18px;text-decoration:none}
+.portal #home{display:inline-block;margin-top:20px}
+.portal #panel select{display:block;width:100%;font:inherit;border:1px solid #d4b58a;border-radius:8px;background:#fffdf8;color:inherit;margin:6px 0 14px}
+.portal #panel input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.portal #panel textarea{resize:vertical;min-height:140px}
+.portal #panel h2{margin:30px 0 8px;font:700 25px E,serif}
+.portal #panel meter{accent-color:#913209;margin-bottom:8px}
+.portal.dashboard section{padding:clamp(16px,4vw,44px);background:#fffdf7;border:1px solid #edd6b6;border-radius:16px;margin:28px auto}
+.portal.dashboard main{padding:0 3%}
+.portal button:hover,.portal button:focus-visible{background:#792609;color:#fff}
+.portal :focus-visible{outline:3px solid #e99435;outline-offset:3px}
+.portal #alert:not(:empty){background:#ffe9d2;padding:12px;border-radius:6px;margin-bottom:15px}
+.portal .doc img{object-fit:contain}
+@media(max-width:650px){.portal section{padding:24px 16px}.portal header{padding:8px 4%}.portal button{padding:10px}.portal .doc{padding:12px}.portal header a{gap:6px}.portal.dashboard section{margin:15px auto}}
+@media print{.portal #printing{overflow-wrap:anywhere}.doc small{font-size:10px}}
+.portal .publicPosts{display:inline-block;margin-right:18px;font-weight:bold}
+.portal .signIn{padding:12px 0 0}
+.portal .signIn button:disabled{background:#7c624b}
+.portal .signIn input:disabled{background:#f6ecdb}

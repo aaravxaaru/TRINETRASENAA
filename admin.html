@@ -1,0 +1,101 @@
+<!doctype html><html lang="hi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Member & Admin | Trinetra Sena Mahasangh Foundation</title>
+<link rel="icon" href="./logo.webp">
+<style>
+@font-face{font-family:E;src:url(./title.ttf);font-weight:700}
+@font-face{font-family:N;src:url(./body.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#fff6e4;color:#481d0f;font:16px/1.65 Arial,N,sans-serif}
+header,header a{display:flex;align-items:center;gap:14px}header{padding:14px 5%;justify-content:space-between;border-bottom:1px solid #dfc9a4;background:#fffdf6}
+header a{font:bold 19px/1.3 E,serif;color:inherit;text-decoration:none}header img{width:60px;height:60px}
+main{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100svh - 90px)}
+aside{background:url(./seva.webp) 90% center/cover}
+section{width:min(100%,620px);padding:42px clamp(18px,4vw,65px);margin:auto}
+h1{margin:0 0 15px;font:bold clamp(32px,4vw,46px)/1.25 E,serif}
+p{color:#774525}label{display:block;margin:14px 0}
+button,input,textarea{font:inherit;color:inherit;border-radius:8px;padding:12px 15px}
+input:not([type=checkbox]),textarea{width:100%;display:block;margin-top:6px;border:1px solid #d4b58a;background:#fffdf8}
+button{background:#aa3306;cursor:pointer;color:white;border:1px solid #aa3306;font-weight:bold;margin:6px 6px 6px 0;overflow-wrap:anywhere}
+button.alt,header button{background:transparent;color:#932906}
+button:disabled{opacity:.6;cursor:default}form button{width:100%}a{color:#97330a}section img{width:80px;height:75px;object-fit:cover;border-radius:6px;margin-right:6px}
+#panel>div button{width:100%;text-align:left}small{font-weight:bold;letter-spacing:.12em;color:#963809}
+@media(max-width:850px){main{display:block}aside{height:28vh;background-position:right 48%;background-size:cover}header a{font-size:15px}header img{width:44px;height:44px}section{padding-top:28px}}
+</style><link rel="stylesheet" href="community.css"></head><body class="portal"><header><a href="./index.html"><img src="./logo.webp" alt="">Trinetra Sena Mahasangh Foundation</a><button id="language">English</button></header>
+<main><aside></aside><section><small>TSM FOUNDATION</small><div id="alert" role="status"></div><div id="panel"></div><a href="posts.html" class="publicPosts">पोस्ट देखें · View posts</a><a href="./index.html" id="home">मुखपृष्ठ</a></section></main>
+<script src="./qr.js"></script><script src="./config.js"></script><script>
+const root=document.documentElement,panel=document.querySelector('#panel')
+const $=id=>document.getElementById(id), tr=(h,e)=>root.lang==='hi'?h:e
+function node(tag,text,parent=panel){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function btn(text,fn,parent=panel){let b=node('button',text,parent);b.className='btn alt';b.onclick=fn;return b}
+let state
+function show(title){panel.replaceChildren();node('h1',title);window.scrollTo(0,0)}
+window.TSM=window.TSM||{url:'',key:''}
+const api=window.TSM.url.trim().replace(/\/$/,'')
+const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(api)&&window.TSM.key.startsWith('sb_publishable_')
+let token=''
+async function request(path,method='GET',body){
+if(token&&client)token=(await client.auth.getSession()).data.session?.access_token||'';const headers={apikey:window.TSM.key,'Content-Type':'application/json'}
+if(token)headers.Authorization='Bearer '+token
+if(method!=='GET'&&path.startsWith('/rest/'))headers.Prefer='return=representation'
+const r=await fetch(api+path,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store'})
+if(!r.ok){if(r.status===401&&token){token='';dashboard();}throw Error('Request failed')}
+return r.status===204?null:r.json()
+}
+async function loadPosts(){
+try{state={admin:!!token,posts:configured?await request('/rest/v1/tsm_posts?select=*&order=id.desc&limit=80'):[]}}
+catch{state=null}
+
+}
+function encodePhoto(file){return new Promise((ok,no)=>{let reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(file)})}
+async function save(data){
+const id=data.get('id'),del=data.get('action')==='delete'
+const photos=data.has('clear')?[]:[...(state.posts.find(p=>p.id===id)?.photos||[])]
+for(const img of data.getAll('photos'))photos.push(await encodePhoto(img))
+const item={title:data.get('title'),body:data.get('body'),photos}
+if(!id)item.id=Date.now()+'-'+crypto.randomUUID()
+const rows=await request('/rest/v1/tsm_posts'+(id?'?id=eq.'+encodeURIComponent(id):''),del?'DELETE':id?'PATCH':'POST',del?null:item)
+if(!rows?.length)throw Error('Access denied')
+await loadPosts()
+}
+async function jpeg(file){let image=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,1000/Math.max(image.width,image.height));c.width=image.width*scale;c.height=image.height*scale;c.getContext('2d').drawImage(image,0,0,c.width,c.height);image.close();return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(),'image/jpeg',.72))}
+function edit(p){
+show(p?tr('पोस्ट संपादन','Edit post'):tr('नई पोस्ट','New post'))
+let form=node('form','')
+function field(label,name,tag,max){const l=node('label',label,form),v=node(tag,'',l);v.name=name;v.maxLength=max;v.required=true;v.value=p?.[name]||'';return v}
+const type=node('select','',node('label',tr('पोस्ट का प्रकार','Post type'),form))
+type.style='display:block;font:inherit;padding:10px;width:100%'
+for(const [v,h,e] of [['work','सेवा कार्य','Our work'],['notice','सूचना','Notice'],['event','कार्यक्रम','Event']])node('option',tr(h,e),type).value=v
+const meta=p?.title.match(/^\[(notice|event|work)(?: (\d{4}-\d{2}-\d{2}))?\] /)
+type.value=meta?.[1]||'work'
+const date=node('input','',form);date.type='date';date.value=meta?.[2]||''
+type.onchange=()=>{date.hidden=type.value!=='event';date.style.display=date.hidden?'none':'block';date.required=!date.hidden};type.onchange()
+field(tr('शीर्षक','Title'),'title','input',135).value=p?.title.slice(meta?.[0].length||0)||'';field(tr('विवरण','Description'),'body','textarea',6000).rows=5
+let input=node('input','',node('label',tr('अधिकतम 6 फ़ोटो','Up to 6 photos'),form));input.type='file';input.accept='image/*';input.multiple=true
+const preview=node('div','',form)
+function previewImages(){preview.replaceChildren();if(!form.querySelector('[name=clear]')?.checked)for(const url of p?.photos||[])node('img','',preview).src=url
+for(const file of Array.from(input.files).slice(0,6)){const img=node('img','',preview);img.src=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(img.src)}}
+form.onchange=previewImages;previewImages()
+if(p?.photos.length){let box=node('input','',node('label',tr('पुरानी फ़ोटो हटाएँ ','Remove existing photos '),form));box.type='checkbox';box.name='clear'}
+const submit=node('button',tr('प्रकाशित करें','Publish'),form);submit.className='btn'
+const status=node('p','');status.setAttribute('role','status')
+form.onsubmit=async e=>{e.preventDefault();let d=new FormData(form);d.set('title','['+type.value+(type.value==='event'?' '+date.value:'')+'] '+d.get('title').trim());if(input.files.length+(d.has('clear')?0:p?.photos.length||0)>6){status.textContent=tr('कुल 6 फ़ोटो चुनें।','Limit of 6 photos.');return}
+submit.disabled=true;status.textContent=tr('सहेज रहे हैं…','Saving…')
+try{for(let f of input.files)d.append('photos',await jpeg(f),'photo.jpg');d.set('action','save');d.set('id',p?.id||'');await save(d);dashboard(tr('पोस्ट प्रकाशित हो गई।','Post published.'))}catch{submit.disabled=false;status.textContent=tr('सहेजा नहीं गया। फ़ोटो और कनेक्शन जाँचें।','Could not save. Check images and connection.')}}
+if(p)btn(tr('पोस्ट हटाएँ','Delete post'),async()=>{if(!confirm(tr('यह पोस्ट हटाएँ?','Delete this post?')))return;let d=new FormData();d.set('action','delete');d.set('id',p.id);try{await save(d);dashboard(tr('पोस्ट हटा दी गई।','Post deleted.'))}catch{status.textContent='Please retry.'}})
+btn(tr('वापस','Back'),dashboard)}
+
+function dashboard(note=''){
+show(token?tr('पोस्ट प्रबंधन','Manage posts'):'Admin Login')
+if(note)node('p',note)
+if(!token)return start()
+btn(tr('सदस्यता प्रबंधन','Membership desk'),desk)
+if(!state)btn(tr('फिर कोशिश करें','Retry'),async()=>{await loadPosts();dashboard()})
+else{
+btn(tr('नई पोस्ट','New post'),()=>edit()).className='btn'
+node('p',tr('हाल की पोस्ट','Recent posts'))
+if(!state.posts.length)node('p',tr('अभी कोई पोस्ट नहीं है।','No posts yet.'))
+for(const p of state.posts)btn(p.title,()=>edit(p),node('div',''))
+}
+btn(tr('साइन आउट','Sign out'),logout)}
+$('language').onclick=()=>{if(panel.querySelector('form')&&!confirm('Discard unsaved edits?'))return;root.lang=tr('en','hi');localStorage.setItem('tsm-language',root.lang);location.reload()}
+</script><script src="./portal.js"></script></body></html>
