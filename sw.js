@@ -1,4 +1,4 @@
-const prefix='tsmf-'+new URL(self.registration.scope).pathname,version=prefix+'20261219-v4'
+const prefix='tsmf-'+new URL(self.registration.scope).pathname,version=prefix+'20261219-v5'
 const files=['panchang.js','visitors.js','readings.js','board.js','pages.js','posts.html','about.html','paath.html','index.html','app.webmanifest','body.ttf','title.ttf','site.css','community.css','features.js','community.js','devotion.js','config.js','songs.js','logo.webp','seva.webp','om.mp3','lavkush.webp','mukesh.webp','anil.webp','sonu.webp','priya.webp','icon192.png','icon512.png']
 self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))

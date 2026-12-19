@@ -23,3 +23,30 @@
 .portal .signIn{padding:12px 0 0}
 .portal .signIn button:disabled{background:#7c624b}
 .portal .signIn input:disabled{background:#f6ecdb}
+
+/* Shared contact actions */
+.networks,#contact .networks.row,.portalNav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin:20px auto 0}
+a.network,.utility a,.portalNav a{display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:700;text-decoration:none;border:1px solid transparent;border-radius:9px;min-height:46px;padding:10px 19px;line-height:1.3;transition:filter .18s}
+a.network,.utility a.network{color:white;font:700 15px/1.3 Arial,sans-serif}
+.network svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;flex:none}
+a.instagram{background:linear-gradient(115deg,#772991,#b91d60 65%,#b73d14)}
+a.whatsapp{background:#087447}
+a.twitter{background:#222}
+.utility{gap:9px;padding-block:8px}
+.utility a,.utility a:last-child,.utility a.network{min-height:37px;padding:7px 14px;border:1px solid #ffffff55;font-size:14px;border-radius:7px}
+.utility a:not(.network){background:#ffffff12}
+.utility .network svg{width:17px;height:17px}
+a.network:hover,.utility a:hover,.portalNav a:hover{filter:brightness(1.12);text-decoration:none}
+.portal .portalNav a,.portal .portalNav #home{margin:0;border-color:#dcb992;background:#fffdf6;color:#7a2b0b;padding:9px;display:inline-flex}
+.portal .networks,.portalNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px auto}
+.portal .networks a{padding-inline:5px}
+.portal .signIn button:disabled{background:#f8e9cd;color:#75431f;border:1px solid #dfbf91;font-size:15px;cursor:default}
+.portal .signIn button:disabled:hover{background:#f8e9cd;color:#75431f}
+@media(max-width:640px){
+.utility{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 4%}
+.utility a,.utility a:last-child,.utility a.network{font-size:13px;min-height:38px;padding:6px 3px;gap:6px}
+.utility a:first-child{grid-column:1;grid-row:1}.utility a:last-child{grid-column:2;grid-row:1}
+a.network{font-size:14px;padding:10px 12px;gap:6px}
+.networks,#contact .networks.row{gap:8px}
+}
+@media print{.utility,.networks,.portalNav{display:none}}

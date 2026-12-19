@@ -8,26 +8,23 @@ function select(label,list,el=panel){let s=node('select','',node('label',label+'
 function read(v){if(!v.value.trim()){v.focus();throw Error(tr('सभी आवश्यक विवरण भरें','Please fill required fields'))}return v.value.trim()}
 function page(title){show(title);notice('');document.body.classList.add('dashboard')}
 function missing(){
-  node('p',tr('ऑनलाइन पोर्टल अभी सक्रिय नहीं है। सदस्यता, सहायता या पहचान पत्र की जाँच के लिए कार्यालय से संपर्क करें।','Online services are not active yet. Contact the office for membership, help or verification.'))
-  let link=node('a',tr('WhatsApp पर बात करें','Contact us on WhatsApp'))
-  link.href='https://wa.me/918882363779'
-  link.className='direct'
-  node('p','8882363779 · Utraula, Balrampur')
+  node('p',tr('सहायता के लिए WhatsApp पर संपर्क करें।','Contact the office on WhatsApp for help.'))
 }
+document.querySelector('.publicPosts').textContent=tr('पोस्ट देखें','View posts')
 async function rpc(op,p={}){const {data,error}=await client.rpc('tsm_service',{op,p});if(error)throw Error(error.message);return data}
 async function logout(){await client.auth.signOut({scope:'local'});location.replace('./admin.html')}
 function loginForm(){
  const form=node('form','')
  form.className='signIn'
  const user=field(tr('यूज़रनेम या ईमेल','Username or email'),'text','',form)
- user.autocomplete='username';user.required=true;user.placeholder='trinetrasena';user.autocapitalize='none'
+ user.autocomplete='username';user.required=true;user.autocapitalize='none'
  const pass=field(tr('पासवर्ड','Password'),'password','',form)
  pass.autocomplete='current-password';pass.required=true
  const submit=node('button',tr('एडमिन लॉगिन','Admin login'),form)
  submit.type='submit'
  if(!configured){
    user.disabled=pass.disabled=submit.disabled=true
-   node('p',tr('एडमिन लॉगिन अभी सक्रिय नहीं है। संचालक README के अनुसार Supabase सेटअप करें।','Admin access is not active yet. The site owner must finish Supabase setup using the README.'))
+   submit.textContent=tr('लॉगिन अभी उपलब्ध नहीं है','Login currently unavailable')
  }
  form.onsubmit=async event=>{
    event.preventDefault()
@@ -47,7 +44,7 @@ async function start(){
 try{
 const isMember=params.has('member')||params.has('report')||params.has('verify')
 show(isMember?tr('सदस्य पोर्टल','Member portal'):tr('एडमिन लॉगिन','Admin login'))
-if(!configured){if(!isMember)loginForm();missing();return}
+if(!configured){if(isMember)missing();else loginForm();return}
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
 client=createClient(api,window.TSM.key,{auth:{flowType:'pkce',storage:sessionStorage}})
 if(params.has('verify'))return verify(params.get('verify'))
